@@ -31,7 +31,7 @@ Many of those things have configurations if you have BepInEx config manager inst
 
 - A plain click on the map in flight replaces the target list instead of adding to it.
 - A drag ending on empty map now clears the selection.
-- Panning moved to the middle mouse button, camera jump to a double left click on the map.
+- Panning defaults to a left-drag and the marquee to a right-drag in this fork (both configurable: `PanButton` / `MarqueeButton`; the classic layout is `PanButton=Middle`, `MarqueeButton=Left`). Camera jump is a double left click on the map.
 - With the map open, bindings sitting on a bare Shift or Ctrl are held off, so the marquee modifiers do not fire them too.
 
 ### Vanilla bugs fixed
@@ -43,15 +43,32 @@ Many of those things have configurations if you have BepInEx config manager inst
 - The mouse wheel no longer moves the camera's field of view behind menus, or in the flyby view while the map is open.
 - Dragging the map moves it exactly as far as the mouse, instead of further the slower the game runs and in bursts (`MapPanSpeed` scales it).
 
+## Revisited fork fixes (shadow01148, for game 0.35)
+
+- **Airbase selection fixed (issue #1):** airbase icons are exempt from the drag-cancel
+  click patch. A press that drifted past the drag threshold while aiming at an airbase no
+  longer swallows the click that opens its selection panel.
+- **Left-drag map pan restored:** vanilla `MapControls` is only skipped once a box drag is
+  actually running (threshold passed), not from the initial press — so with `PanButton=Left`
+  a left drag pans until it becomes a box.
+- **Right-drag marquee by default:** new `MarqueeButton` config (default `Right`) —
+  the marquee tracks the configured button instead of hardcoded left. A plain right click
+  still issues a waypoint; only a right drag past the threshold becomes a box.
+- **Game 0.35 renames followed:** the `GetOrAddIcon` guard patch is gone (renamed
+  `TryGetOrAddIcon`, which returns false safely instead of throwing), and wreck icons are
+  spawned via the new `TrySpawnIcon` steps minus its disabled-unit refusal
+  (`SpawnIconForUnit` no longer exists). `meta.json` displays game version **0.35**.
+
 ## Download and install
 
 Needs BepInEx 5 x64 in the game directory.
 
-1. Take the archive from the [latest release](https://github.com/Metadorius/MapMouseSelect/releases/latest), or [build it](#build) yourself.
+1. Take the archive from the [latest release](https://github.com/shadow01148/MapMouseSelectRevisited/releases/latest), or [build it](#build) yourself.
 2. Unzip it and put the `MapMouseSelect` folder into `Nuclear Option\BepInEx\plugins\`.
 3. Start the game. The mod writes its config to `BepInEx\config\com.kerbiter.mapmouseselect.cfg`.
 
-The archive holds the DLL, the readme and the licence. NOMM entry pending, so for now the folder goes in by hand as above.
+The archive holds the DLL, `meta.json` (NOMM metadata) and the readme. The repo also
+carries `MapMouseSelect.nomnom.json`, the NOMM manifest describing this release.
 
 Every setting is documented in that file and in the Configuration Manager window (F1) while the game runs. [The full list](docs/configuration.md).
 
