@@ -7,8 +7,9 @@ namespace MapMouseSelect
     /// <summary>
     /// Drag state machine for marquee selecting units on the maximized tactical map, driven from DynamicMap's own
     /// per-frame methods: BepInEx destroys its plugin host object at "Chainloader startup complete", so a component
-    /// added in Plugin.Awake is gone before gameplay, while a Harmony patch survives. The left mouse button is the
-    /// marquee button while the map is maximized, so vanilla controls are suppressed from press to release.
+    /// added in Plugin.Awake is gone before gameplay, while a Harmony patch survives. The configured marquee
+    /// button (right by default) owns the mouse while the map is maximized once the drag starts, so vanilla
+    /// controls are suppressed from threshold to release.
     /// </summary>
     internal static class Marquee
     {
@@ -25,6 +26,9 @@ namespace MapMouseSelect
         /// vanilla MapControls must be skipped. A press still pending has not claimed the mouse yet, so vanilla
         /// controls (a left-drag pan when PanButton is Left, the Select action) still run until the drag starts.</summary>
         internal static bool Dragging => _dragging;
+
+        /// <summary>The configured marquee button (Unity mouse button index), left when unbound.</summary>
+        private static int Button => Plugin.MarqueeButton != null ? (int)Plugin.MarqueeButton.Value : 0;
 
         /// <summary>Advances the state machine, called from the DynamicMap.Update prefix before MapControls.</summary>
         internal static void Tick(DynamicMap map)
@@ -68,7 +72,7 @@ namespace MapMouseSelect
 
             if (!_pending && !_dragging)
             {
-                if (armed && Input.GetMouseButtonDown(0) && map.IsCursorInMapRectangle())
+                if (armed && Input.GetMouseButtonDown(Button) && map.IsCursorInMapRectangle())
                 {
                     _pending = true;
                     _startScreen = Input.mousePosition;
@@ -79,7 +83,7 @@ namespace MapMouseSelect
 
             if (_pending && !_dragging)
             {
-                if (!Input.GetMouseButton(0))
+                if (!Input.GetMouseButton(Button))
                 {
                     // A click, not a drag. Mouse clicks reach the icons through their EventSystem handlers, which
                     // this mod never suppresses - MapControls only carries the pan and the Select action.
@@ -99,7 +103,7 @@ namespace MapMouseSelect
 
             UpdateOverlay();
 
-            if (!Input.GetMouseButton(0))
+            if (!Input.GetMouseButton(Button))
             {
                 Commit(map);
                 Cancel();

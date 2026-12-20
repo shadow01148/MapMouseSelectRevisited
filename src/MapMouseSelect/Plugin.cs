@@ -17,7 +17,7 @@ namespace MapMouseSelect
         public const string PluginName = "Map Mouse Select";
 
         /// <summary>Lives in three places: this constant, &lt;Version&gt; in the csproj, and version in meta.json.</summary>
-        public const string PluginVersion = "0.3.2";
+        public const string PluginVersion = "0.3.3";
 
         /// <summary>Draw order for the mod's overlay canvas, above the map UI.</summary>
         internal const int DefaultOverlaySortingOrder = 32000;
@@ -27,6 +27,9 @@ namespace MapMouseSelect
         internal static ConfigEntry<KeyboardShortcut> MarqueeModifier { get; private set; }
         internal static ConfigEntry<bool> RequireModifier { get; private set; }
         internal static ConfigEntry<MapPanButton> PanButton { get; private set; }
+
+        /// <summary>Mouse button that drags the marquee box select on the maximized map.</summary>
+        internal static ConfigEntry<MapPanButton> MarqueeButton { get; private set; }
         internal static ConfigEntry<bool> ShiftAddsToSelection { get; private set; }
         internal static ConfigEntry<bool> ControlRemovesFromSelection { get; private set; }
         internal static ConfigEntry<bool> SuppressModifierBindings { get; private set; }
@@ -87,14 +90,19 @@ namespace MapMouseSelect
 
             MarqueeModifier = Config.Bind("Hotkeys", "MarqueeModifier",
                 new KeyboardShortcut(KeyCode.LeftAlt),
-                "Hold this and left drag on the map to marquee-select. Only used when RequireModifier is on.");
+                "Hold this and drag on the map to marquee-select. Only used when RequireModifier is on.");
 
             RequireModifier = Config.Bind("Hotkeys", "RequireModifier", false,
-                "Require MarqueeModifier to start a marquee. Off by default, so a plain left drag selects.");
+                "Require MarqueeModifier to start a marquee. Off by default, so a plain drag selects.");
 
-            PanButton = Config.Bind("Hotkeys", "PanButton", MapPanButton.Middle,
-                "Mouse button that drags to pan the map. The game hardcodes the left button, which collides "
-                + "with the marquee, and right is already the waypoint button.");
+            PanButton = Config.Bind("Hotkeys", "PanButton", MapPanButton.Left,
+                "Mouse button that drags to pan the map. Left by default, so a left drag pans until it "
+                + "becomes a marquee (see MarqueeButton).");
+
+            MarqueeButton = Config.Bind("Hotkeys", "MarqueeButton", MapPanButton.Right,
+                "Mouse button that drags the marquee box select on the maximized map. Right by default, "
+                + "so left drag pans. Set to Left for the classic left-drag marquee (then pan with Middle). "
+                + "A plain right click still issues a waypoint; only a right drag past the threshold becomes a box.");
 
             ShiftAddsToSelection = Config.Bind("Behavior", "ShiftAddsToSelection", true,
                 "Hold Shift while dragging to add to the current selection instead of replacing it.");
@@ -320,6 +328,7 @@ namespace MapMouseSelect
                 + ", network manager postfixes=" + networkManagerInfo
                 + " | destroyedUnits=" + EnableDestroyedUnits.Value
                 + " | panButton=" + PanButton.Value
+                + ", marqueeButton=" + MarqueeButton.Value
                 + ", requireModifier=" + RequireModifier.Value
                 + ", enableInMissionEditor=" + EnableInMissionEditor.Value
                 + ", mapPanFix=" + MapPanFix.Value

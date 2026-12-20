@@ -4,7 +4,8 @@ Every setting is in the file the mod writes, `BepInEx\config\com.kerbiter.mapmou
 
 | Section | Key | Default | Meaning |
 |---|---|---|---|
-| Hotkeys | `PanButton` | `Middle` | Mouse button that drags to pan the map |
+| Hotkeys | `PanButton` | `Left` | Mouse button that drags to pan the map |
+| Hotkeys | `MarqueeButton` | `Right` | Mouse button that drags the marquee box select. A plain right click still issues a waypoint; only a right drag past the threshold becomes a box. Set `Left` + `PanButton=Middle` for the classic left-drag marquee |
 | Hotkeys | `RequireModifier` | `false` | Require `MarqueeModifier` to start a marquee |
 | Hotkeys | `MarqueeModifier` | `LeftAlt` | Modifier used when `RequireModifier` is on |
 | Hotkeys | `DefaultBindings` | empty, then one name per action | Actions whose default key the mod has already written. Removing a name has it written again, which is there so a key you clear stays clear. The Controls menu's Restore Defaults clears the relevant names for you |
