@@ -1,0 +1,34 @@
+{
+  "id": "MapMouseSelect",
+  "displayName": "Map Mouse Select",
+  "description": "Quality of life for Nuclear Option's tactical map: box (marquee) selection for units, target list keys, wreck icons, and a set of vanilla fixes. This fork adds 0.35 support: airbase selection fixed, left-drag pan restored, right-drag marquee by default.",
+  "tags": [
+    "QoL",
+    "map",
+    "targeting"
+  ],
+  "urls": [
+    {
+      "name": "info",
+      "url": "https://github.com/shadow01148/MapMouseSelectRevisited"
+    }
+  ],
+  "authors": [
+    "Metadorius",
+    "shadow01148"
+  ],
+  "githubOwner": "shadow01148",
+  "githubRepoName": "MapMouseSelectRevisited",
+  "autoUpdateArtifacts": "True",
+  "artifacts": [
+    {
+      "fileName": "com.kerbiter.mapmouseselect_v0.3.3.zip",
+      "version": "0.3.3",
+      "category": "release",
+      "type": "plugin",
+      "gameVersion": "0.35",
+      "downloadUrl": "https://github.com/shadow01148/MapMouseSelectRevisited/releases/download/v0.3.3/com.kerbiter.mapmouseselect_v0.3.3.zip",
+      "hash": "sha256:11205d5b05ddb9d7a30ba5ddf6570d4125a9a4c24820fdf406f2319bee02a34b"
+    }
+  ]
+}

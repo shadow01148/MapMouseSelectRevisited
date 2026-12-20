@@ -6,8 +6,8 @@
         "category": "Release",
         "type": "plugin",
         "gameVersion": "0.35",
-        "downloadUrl": null,
-        "hash": null,
+        "downloadUrl": "https://github.com/shadow01148/MapMouseSelectRevisited/releases/download/v0.3.3/com.kerbiter.mapmouseselect_v0.3.3.zip",
+        "hash": "sha256:11205d5b05ddb9d7a30ba5ddf6570d4125a9a4c24820fdf406f2319bee02a34b",
         "extends": null,
         "dependencies": [],
         "incompatibilities": []
