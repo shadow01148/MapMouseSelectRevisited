@@ -21,8 +21,10 @@ namespace MapMouseSelect
         private static bool _hookReported;
         private static Vector2 _startScreen;
 
-        /// <summary>True while the marquee owns the mouse, when vanilla MapControls must be skipped.</summary>
-        internal static bool OwnsMouse => _pending || _dragging;
+        /// <summary>True once the press has travelled past the drag threshold and the box drag is running, when
+        /// vanilla MapControls must be skipped. A press still pending has not claimed the mouse yet, so vanilla
+        /// controls (a left-drag pan when PanButton is Left, the Select action) still run until the drag starts.</summary>
+        internal static bool Dragging => _dragging;
 
         /// <summary>Advances the state machine, called from the DynamicMap.Update prefix before MapControls.</summary>
         internal static void Tick(DynamicMap map)

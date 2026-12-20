@@ -449,25 +449,10 @@ namespace MapMouseSelect
         }
     }
 
-    /// <summary>Returns no icon instead of throwing when the unit cannot have one. Callers that need an icon still
-    /// get the cached one, or a fresh one.</summary>
-    [HarmonyPatch(typeof(DynamicMap), nameof(DynamicMap.GetOrAddIcon))]
-    internal static class DynamicMapGetOrAddIconPatch
-    {
-        [HarmonyPrefix]
-        private static bool Prefix(DynamicMap __instance, Unit unit, ref UnitMapIcon __result)
-        {
-            if (unit == null || DynamicMap.TryGetMapIcon(unit, out _) || VanillaFixes.CanHaveIcon(unit))
-            {
-                return true;
-            }
-
-            // Vanilla would queue the icon, get nothing back, and throw on iconLookup[unit].
-            __result = null;
-            Plugin.Verbose("No map icon for " + unit.name + ", which cannot have one.");
-            return false;
-        }
-    }
+    // No GetOrAddIcon guard patch: current game renamed it to TryGetOrAddIcon, which returns false
+    // instead of throwing iconLookup[unit] for a unit that cannot have an icon, and its only caller
+    // (FlagIncomingMissile) checks the bool. The old patch class also failed to resolve by name
+    // against the renamed method.
 
     [HarmonyPatch(typeof(DynamicMap), nameof(DynamicMap.FlagIncomingMissile))]
     internal static class DynamicMapFlagIncomingMissilePatch

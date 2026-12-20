@@ -30,15 +30,21 @@ namespace MapMouseSelect
     /// the release. uGUI only starts a drag when something in the press hierarchy implements IDragHandler, and
     /// nothing on the map does – its panning is axis driven inside DynamicMap.MapControls – so a drag that returns
     /// to the icon it started from selects it. The threshold is the game's own, from the same helper its mission
-    /// editor box select gates on.
+    /// editor box select gates on. Airbase icons are exempt: the marquee never selects them, so a press that
+    /// drifts past the threshold while aiming at one must not swallow the click that opens its selection panel.
     /// </summary>
     [HarmonyPatch(typeof(MapIcon), "UnityEngine.EventSystems.IPointerClickHandler.OnPointerClick",
         new[] { typeof(PointerEventData) })]
     internal static class MapIconPointerClickPatch
     {
         [HarmonyPrefix]
-        private static bool Prefix(PointerEventData eventData)
+        private static bool Prefix(MapIcon __instance, PointerEventData eventData)
         {
+            if (__instance is AirbaseMapIcon)
+            {
+                return true;
+            }
+
             if (eventData == null || eventData.button != PointerEventData.InputButton.Left)
             {
                 return true;
@@ -245,12 +251,13 @@ namespace MapMouseSelect
         /// <summary>Number of pan-gate call sites the transpiler rewrote. -1 means it never ran.</summary>
         internal static int PanReplacements { get; private set; } = -1;
 
-        /// <summary>Skipping vanilla controls while the marquee owns the mouse holds off the click-select and
-        /// the left-drag map panning for the duration of the drag.</summary>
+        /// <summary>Skipping vanilla controls once the box drag is running holds off the click-select and
+        /// the map panning for the duration of the drag. While the press is still pending (threshold not yet
+        /// passed) vanilla runs, so a left-drag pan with PanButton=Left works until the drag becomes a box.</summary>
         [HarmonyPrefix]
         private static bool Prefix()
         {
-            return !Marquee.OwnsMouse;
+            return !Marquee.Dragging;
         }
         /// <summary>Moves map panning off the hardcoded left mouse button. Gameplay-independent: the pan gate
         /// is the only plain Input.GetMouseButton call in MapControls, so exactly one site must match.</summary>
